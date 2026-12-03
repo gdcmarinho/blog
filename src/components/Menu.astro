@@ -6,7 +6,7 @@ const { pathname } = Astro.url;
 const normalizePath = (value: string) => value.replace(/\/$/, "") || "/";
 
 const isActive = (href: string) => {
-	if (href === "/blog" && pathname.startsWith("/post/")) {
+	if (href === "/" && pathname.startsWith("/post/")) {
 		return true;
 	}
 	return normalizePath(pathname) === normalizePath(href);
@@ -30,15 +30,6 @@ const isActive = (href: string) => {
 								"menu-link",
 								{ active: isActive("/about") },
 							]}>About</a
-						>
-					</li>
-					<li>
-						<a
-							href="/blog"
-							class:list={[
-								"menu-link",
-								{ active: isActive("/blog") },
-							]}>Blog</a
 						>
 					</li>
 					<li>
@@ -108,18 +99,6 @@ const isActive = (href: string) => {
 						]}
 					>
 						<span>About</span>
-						<span class="indicator" aria-hidden="true"></span>
-					</a>
-				</li>
-				<li>
-					<a
-						href="/blog"
-						class:list={[
-							"mobile-link",
-							{ active: isActive("/blog") },
-						]}
-					>
-						<span>Blog</span>
 						<span class="indicator" aria-hidden="true"></span>
 					</a>
 				</li>

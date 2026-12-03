@@ -1,8 +1,93 @@
 ---
-import Home from "../components/Home.astro";
+import { getCollection, type CollectionEntry } from "astro:content";
 import Layout from "../layouts/Layout.astro";
+
+const getPostActivityTime = (post: CollectionEntry<"blog">) =>
+	post.data.updatedDate?.getTime() ?? post.data.pubDate.getTime();
+
+const posts = (await getCollection("blog")).sort((a, b) => {
+	const activityDifference = getPostActivityTime(b) - getPostActivityTime(a);
+
+	if (activityDifference !== 0) {
+		return activityDifference;
+	}
+
+	const pubDateDifference = b.data.pubDate.getTime() - a.data.pubDate.getTime();
+
+	if (pubDateDifference !== 0) {
+		return pubDateDifference;
+	}
+
+	return a.data.title.localeCompare(b.data.title);
+});
 ---
 
-<Layout>
-	<Home />
+<Layout title="Gabriel Marinho" description="Posts, notes, and articles by Gabriel Marinho.">
+	<main class="blog-page">
+		<section class="post-list">
+			{posts.length === 0 ? (
+				<p class="empty-state">No posts published yet.</p>
+			) : (
+				<ul>
+					{posts.map((post) => (
+						<li class="post-card">
+							<a class="post-link" href={`/post/${post.id}`}>
+								<span>{post.data.title}</span>
+								<p>
+									{post.data.description}
+								</p>
+							</a>
+						</li>
+					))}
+				</ul>
+			)}
+		</section>
+	</main>
 </Layout>
+
+<style>
+	.blog-page {
+		margin-top: 7px;
+	}
+
+	.post-list ul {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: grid;
+		gap: 1rem;
+	}
+
+	.post-card {
+		padding: 7px 11px;
+		border-radius: 8px;
+		background: var(--color-surface);
+		cursor: pointer;
+	}
+
+	.post-card:hover {
+		outline: 1px solid var(--color-border);
+	}
+
+	.post-link {
+		display: block;
+		color: inherit;
+		text-decoration: none;
+		transition: none;
+	}
+
+	.post-link span {
+		margin: 0;
+		color: var(--color-text);
+	}
+
+	.post-link p {
+		margin: 0;
+		font-size: 13px;
+		color: var(--color-muted);
+	}
+
+	.empty-state {
+		color: var(--color-muted);
+	}
+</style>
